@@ -6,6 +6,8 @@
 <title>Cửa hàng</title>
 <meta name="description" content="Quản lý Đơn hàng &amp; Kho">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="dns-prefetch" href="https://script.google.com">
 <meta name="theme-color" content="#7A3DF2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -52,7 +54,8 @@
       try{ t=localStorage.getItem('ch-token')||''; u=JSON.parse(localStorage.getItem('ch-user')||'null'); }catch(err){}
       if(!t){ t=ckGet('ch-token'); try{ u=JSON.parse(ckGet('ch-user')||'null'); }catch(err){} 
         if(t){ try{ localStorage.setItem('ch-token',t); if(u) localStorage.setItem('ch-user',JSON.stringify(u)); }catch(err){} } }
-      e.source.postMessage({type:'ch-token-value',id:d.id,token:t,user:u},e.origin);
+      var snap=''; try{ snap=localStorage.getItem('ch-snap')||''; }catch(err){}
+      e.source.postMessage({type:'ch-token-value',id:d.id,token:t,user:u,snap:snap},e.origin);
     } else if(d.type==='ch-token-set' && typeof d.token==='string' && d.token){
       /* Luu ca localStorage lan cookie first-party: iOS PWA doi khi xoa
          localStorage, cookie 90 ngay giu phien dang nhap. */
@@ -61,8 +64,10 @@
       e.source.postMessage({type:'ch-token-saved',id:d.id||''},e.origin);
     } else if(d.type==='ch-app-ready'){
       hide(); /* app da vao / da hien form: go man cho duy nhat, mo dan */
+    } else if(d.type==='ch-snap-set' && typeof d.snap==='string' && d.snap.length<1500000){
+      try{ localStorage.setItem('ch-snap',d.snap); }catch(err){}
     } else if(d.type==='ch-token-clear'){
-      try{ localStorage.removeItem('ch-token'); localStorage.removeItem('ch-user'); }catch(err){}
+      try{ localStorage.removeItem('ch-token'); localStorage.removeItem('ch-user'); localStorage.removeItem('ch-snap'); }catch(err){}
       ckDel('ch-token'); ckDel('ch-user');
     }
   });
