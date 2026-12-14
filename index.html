@@ -16,7 +16,7 @@
 <style>
   html,body{margin:0;padding:0;height:100%;background:#EEF7F0;overscroll-behavior:none}
   #app{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;display:block;background:#EEF7F0}
-  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#EEF7F0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0F172A;z-index:2;transition:opacity .3s}
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#EEF7F0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0F172A;z-index:2;transition:opacity .35s ease}
   #loading img{width:88px;height:88px;border-radius:22px}
   #loading .name{font-size:20px;font-weight:700}
   #loading .spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(122,61,242,.25);border-top-color:#7A3DF2;animation:s .8s linear infinite}
@@ -29,7 +29,7 @@
 </head>
 <body>
 <div id="loading"><img src="icons/icon-192.png" alt=""><div class="name">Cửa hàng</div><div class="spin"></div></div>
-<iframe id="app" src="https://script.google.com/macros/s/AKfycbwK7U6hWRbHBHcoKpKxFuDoyFoZ2g-Jv9HJE7uXtC48zLHqfdCH5cCWvBbhv0E0LvPCMQ/exec" title="Quản lý Đơn hàng &amp; Kho" allow="clipboard-write"></iframe>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycbwK7U6hWRbHBHcoKpKxFuDoyFoZ2g-Jv9HJE7uXtC48zLHqfdCH5cCWvBbhv0E0LvPCMQ/exec?boc=1" title="Quản lý Đơn hàng &amp; Kho" allow="clipboard-write"></iframe>
 <div id="hint"><button type="button" id="hintClose" aria-label="Đóng">×</button>
 <b>Cài như app:</b> bấm nút <b>Chia sẻ</b> ở thanh dưới Safari → <b>Thêm vào Màn hình chính</b> → <b>Thêm</b>. Sau đó mở bằng biểu tượng “Cửa hàng” ngoài màn hình chính, app chạy toàn màn hình.</div>
 <script>
@@ -56,13 +56,21 @@
       try{ localStorage.setItem('ch-token',d.token); if(d.user) localStorage.setItem('ch-user',JSON.stringify(d.user)); }catch(err){}
       ckSet('ch-token',d.token); if(d.user) ckSet('ch-user',JSON.stringify(d.user));
       e.source.postMessage({type:'ch-token-saved',id:d.id||''},e.origin);
+    } else if(d.type==='ch-app-ready'){
+      hide(); /* app da vao / da hien form: go man cho duy nhat, mo dan */
     } else if(d.type==='ch-token-clear'){
       try{ localStorage.removeItem('ch-token'); localStorage.removeItem('ch-user'); }catch(err){}
       ckDel('ch-token'); ckDel('ch-user');
     }
   });
-  function hide(){ if(l.parentNode){ l.style.opacity='0'; setTimeout(function(){l.remove();},350);} }
-  f.addEventListener('load',hide); setTimeout(hide,12000);
+  var hidden=false;
+  function hide(){ if(hidden||!l.parentNode) return; hidden=true;
+    l.style.pointerEvents='none'; l.style.opacity='0';
+    setTimeout(function(){ if(l.parentNode) l.remove(); },400); }
+  /* Chi go man cho khi app bao san sang (ch-app-ready), khong go theo
+     su kien load cua iframe — luc do app con dang kiem tra dang nhap.
+     Phong ho mang hong/app khong bao duoc: 30 giay moi tu go. */
+  setTimeout(hide,30000);
   var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   var isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
   if(isIOS && !standalone && !localStorage.getItem('ch-ios-hint-off')) document.getElementById('hint').style.display='block';
