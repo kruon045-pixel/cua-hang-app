@@ -34,6 +34,22 @@
 <b>Cài như app:</b> bấm nút <b>Chia sẻ</b> ở thanh dưới Safari → <b>Thêm vào Màn hình chính</b> → <b>Thêm</b>. Sau đó mở bằng biểu tượng “Cửa hàng” ngoài màn hình chính, app chạy toàn màn hình.</div>
 <script>
   var f=document.getElementById('app'), l=document.getElementById('loading');
+  /* Nho dang nhap: luu token phien o trang boc nay (first-party) vi
+     localStorage cua iframe Apps Script bi Safari chan/xoa. Chi nhan tin
+     tu dung iframe app (nguon + origin Apps Script), tra loi dung origin do. */
+  window.addEventListener('message',function(e){
+    if(e.source!==f.contentWindow) return;
+    if(!/^https:\/\/(script\.google\.com|([a-z0-9-]+\.)?googleusercontent\.com)$/.test(e.origin)) return;
+    var d=e.data||{};
+    if(d.type==='ch-token-get'){
+      var t=''; try{ t=localStorage.getItem('ch-token')||''; }catch(err){}
+      e.source.postMessage({type:'ch-token-value',id:d.id,token:t},e.origin);
+    } else if(d.type==='ch-token-set' && typeof d.token==='string' && d.token){
+      try{ localStorage.setItem('ch-token',d.token); }catch(err){}
+    } else if(d.type==='ch-token-clear'){
+      try{ localStorage.removeItem('ch-token'); }catch(err){}
+    }
+  });
   function hide(){ if(l.parentNode){ l.style.opacity='0'; setTimeout(function(){l.remove();},350);} }
   f.addEventListener('load',hide); setTimeout(hide,12000);
   var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
