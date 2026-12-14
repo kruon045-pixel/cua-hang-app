@@ -16,7 +16,7 @@
 <style>
   html,body{margin:0;padding:0;height:100%;background:#EEF7F0;overscroll-behavior:none}
   #app{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;display:block;background:#EEF7F0}
-  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#EEF7F0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#14532D;z-index:2;transition:opacity .3s}
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#EEF7F0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#0F172A;z-index:2;transition:opacity .3s}
   #loading img{width:88px;height:88px;border-radius:22px}
   #loading .name{font-size:20px;font-weight:700}
   #loading .spin{width:26px;height:26px;border-radius:50%;border:3px solid rgba(122,61,242,.25);border-top-color:#7A3DF2;animation:s .8s linear infinite}
@@ -24,7 +24,7 @@
   #hint{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:3;background:#14532D;color:#fff;border-radius:16px;padding:14px 16px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:14px;line-height:1.5;box-shadow:0 8px 28px rgba(0,0,0,.25);display:none}
   #hint b{color:#B79CFF}
   #hint button{float:right;background:transparent;border:0;color:#fff;font-size:18px;line-height:1;padding:2px 4px;cursor:pointer}
-  @media (prefers-color-scheme:dark){html,body,#app,#loading{background:#0F172A}#loading{color:#E2E8F0}}
+  @media (prefers-color-scheme:dark){html,body,#app,#loading{background:#0F172A}#loading{color:#F1F5F9}}
 </style>
 </head>
 <body>
@@ -37,17 +37,28 @@
   /* Nho dang nhap: luu token phien o trang boc nay (first-party) vi
      localStorage cua iframe Apps Script bi Safari chan/xoa. Chi nhan tin
      tu dung iframe app (nguon + origin Apps Script), tra loi dung origin do. */
+  function ckGet(n){ var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)')); return m?decodeURIComponent(m[1]):''; }
+  function ckSet(n,v){ document.cookie=n+'='+encodeURIComponent(v)+'; max-age='+(90*24*3600)+'; path=/; SameSite=Lax; Secure'; }
+  function ckDel(n){ document.cookie=n+'=; max-age=0; path=/; SameSite=Lax; Secure'; }
   window.addEventListener('message',function(e){
     if(e.source!==f.contentWindow) return;
     if(!/^https:\/\/(script\.google\.com|([a-z0-9-]+\.)?googleusercontent\.com)$/.test(e.origin)) return;
     var d=e.data||{};
     if(d.type==='ch-token-get'){
-      var t=''; try{ t=localStorage.getItem('ch-token')||''; }catch(err){}
-      e.source.postMessage({type:'ch-token-value',id:d.id,token:t},e.origin);
+      var t='',u=null;
+      try{ t=localStorage.getItem('ch-token')||''; u=JSON.parse(localStorage.getItem('ch-user')||'null'); }catch(err){}
+      if(!t){ t=ckGet('ch-token'); try{ u=JSON.parse(ckGet('ch-user')||'null'); }catch(err){} 
+        if(t){ try{ localStorage.setItem('ch-token',t); if(u) localStorage.setItem('ch-user',JSON.stringify(u)); }catch(err){} } }
+      e.source.postMessage({type:'ch-token-value',id:d.id,token:t,user:u},e.origin);
     } else if(d.type==='ch-token-set' && typeof d.token==='string' && d.token){
-      try{ localStorage.setItem('ch-token',d.token); }catch(err){}
+      /* Luu ca localStorage lan cookie first-party: iOS PWA doi khi xoa
+         localStorage, cookie 90 ngay giu phien dang nhap. */
+      try{ localStorage.setItem('ch-token',d.token); if(d.user) localStorage.setItem('ch-user',JSON.stringify(d.user)); }catch(err){}
+      ckSet('ch-token',d.token); if(d.user) ckSet('ch-user',JSON.stringify(d.user));
+      e.source.postMessage({type:'ch-token-saved',id:d.id||''},e.origin);
     } else if(d.type==='ch-token-clear'){
-      try{ localStorage.removeItem('ch-token'); }catch(err){}
+      try{ localStorage.removeItem('ch-token'); localStorage.removeItem('ch-user'); }catch(err){}
+      ckDel('ch-token'); ckDel('ch-user');
     }
   });
   function hide(){ if(l.parentNode){ l.style.opacity='0'; setTimeout(function(){l.remove();},350);} }
