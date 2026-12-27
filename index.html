@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Vườn thảo mộc</title>
 <meta name="description" content="Quản lý Đơn hàng &amp; Kho">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=716">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
 <link rel="dns-prefetch" href="https://script.google.com">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F6FA">
@@ -31,10 +31,15 @@
   #hint button{float:right;background:transparent;border:0;color:#fff;font-size:18px;line-height:1;padding:2px 4px;cursor:pointer}
   html.dark,html.dark body,html.dark #app,html.dark #loading{background:#0F1115}
   html.dark #loading{color:#F3F5F7}html.dark #loading .spin{border-color:rgba(53,194,110,.25);border-top-color:#35C26E}
+  .safe716{position:fixed;left:0;right:0;z-index:4;pointer-events:none;background:#F4F6FA}
+  #safeTop716{top:0;height:env(safe-area-inset-top)}
+  #safeBot716{bottom:0;height:env(safe-area-inset-bottom)}
+  html.dark .safe716{background:#0F1115}
   html.dark #hint{background:#191C22;color:#F3F5F7;border:1px solid #2E333D}html.dark #hint b{color:#7BDCA0}
 </style>
 </head>
 <body>
+<div class="safe716" id="safeTop716"></div><div class="safe716" id="safeBot716"></div>
 <div id="loading"><img src="icons/icon-192.png?v=2" alt=""><div class="name">Vườn thảo mộc</div><div class="spin"></div></div>
 <iframe id="app" src="https://script.google.com/macros/s/AKfycbwK7U6hWRbHBHcoKpKxFuDoyFoZ2g-Jv9HJE7uXtC48zLHqfdCH5cCWvBbhv0E0LvPCMQ/exec?boc=1" title="Vườn thảo mộc" allow="clipboard-write"></iframe>
 <div id="hint"><button type="button" id="hintClose" aria-label="Đóng">×</button>
